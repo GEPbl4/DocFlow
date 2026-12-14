@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки | DocFlow{% endblock %}
+{% block page_title %}Настройки и обслуживание{% endblock %}
+{% block eyebrow %}Сервисный раздел{% endblock %}
+
+{% block content %}
+    <section class="content-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Типы документов</div>
+                    <p class="panel-subtitle">Управляйте справочником, который используется в карточках заказов.</p>
+                </div>
+            </div>
+
+            <form class="form-grid" method="post" action="{{ url_for('main.add_document_type') }}">
+                <label class="field">
+                    <span>Название</span>
+                    <input type="text" name="name" placeholder="Например: Техническое заключение" required>
+                </label>
+                <label class="field field-full">
+                    <span>Описание</span>
+                    <input type="text" name="description" placeholder="Короткое назначение типа документа">
+                </label>
+                <button class="button button-primary field-full" type="submit">Добавить тип документа</button>
+            </form>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Описание</th>
+                            <th>Статус</th>
+                            <th>Использований</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc_type in document_types %}
+                            <tr>
+                                <td><strong>{{ doc_type.name }}</strong></td>
+                                <td>{{ doc_type.description or "—" }}</td>
+                                <td>
+                                    {% if doc_type.is_active %}
+                                        <span class="badge badge-completed">Активен</span>
+                                    {% else %}
+                                        <span class="badge badge-cancelled">Отключен</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ type_usage.get(doc_type.name, 0) }}</td>
+                                <td class="table-actions dual-actions">
+                                    <form method="post" action="{{ url_for('main.toggle_document_type', document_type_id=doc_type.id) }}">
+                                        <button class="button button-ghost" type="submit">
+                                            {% if doc_type.is_active %}Отключить{% else %}Включить{% endif %}
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{{ url_for('main.delete_document_type', document_type_id=doc_type.id) }}">
+                                        <button class="button button-danger" type="submit" data-confirm="Удалить тип документа '{{ doc_type.name }}'?">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state compact">
+                                        <h3>Справочник пуст</h3>
+                                        <p>Добавьте первый тип документа, чтобы сотрудники могли прикреплять файлы к заказам.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <aside class="side-stack">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Полный бэкап</div>
+                        <p class="panel-subtitle">Скачивает ZIP с базой SQLite и всеми загруженными файлами.</p>
+                    </div>
+                </div>
+
+                <p class="muted-copy">Используйте перед обновлением приложения, переносом на другой компьютер или для регулярного архивирования.</p>
+                <a class="button button-primary button-block" href="{{ url_for('main.download_backup') }}">Скачать бэкап</a>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Технические параметры</div>
+                        <p class="panel-subtitle">Что уже встроено в приложение.</p>
+                    </div>
+                </div>
+
+                <div class="summary-stack">
+                    <div class="summary-row">
+                        <span>Лимит файла</span>
+                        <strong>25 МБ</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Хранилище</span>
+                        <strong>SQLite + папка uploads</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Параллельная работа</span>
+                        <strong>Под 6 пользователей</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Форматы</span>
+                        <strong>PDF, JPG, PNG, DOC(X), XLS(X)</strong>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </section>
+{% endblock %}

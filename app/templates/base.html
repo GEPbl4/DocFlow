@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}DocFlow{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">DF</div>
+                <div>
+                    <div class="brand-title">DocFlow</div>
+                    <div class="brand-subtitle">Лоты, контракты и документы в одном месте</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+                    Лоты
+                </a>
+                <a class="nav-link {% if request.endpoint == 'main.settings' %}active{% endif %}" href="{{ url_for('main.settings') }}">
+                    Настройки
+                </a>
+            </nav>
+
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">Рабочий режим</div>
+                <p>Приложение хранит данные в SQLite и подходит для небольшой внутренней команды с общим локальным доступом.</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <div class="eyebrow">{% block eyebrow %}Внутренний документооборот{% endblock %}</div>
+                    <h1 class="page-title">{% block page_title %}DocFlow{% endblock %}</h1>
+                </div>
+                <div class="topbar-tools">
+                    {% block page_tools %}{% endblock %}
+                    <div class="meta-pill">Сегодня {{ today|date_ru }}</div>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <section class="flash-stack">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

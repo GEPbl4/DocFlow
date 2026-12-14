@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Изменить {{ contract.code }} | DocFlow{% endblock %}
+{% block page_title %}Изменить {{ contract.code }}{% endblock %}
+{% block eyebrow %}Редактирование лота{% endblock %}
+
+{% block page_tools %}
+    <a class="button button-secondary" href="{{ url_for('main.dashboard') }}">Назад к лотам</a>
+    <a class="button button-ghost" href="{{ url_for('main.contract_detail', contract_id=contract.id) }}">Открыть лот</a>
+{% endblock %}
+
+{% block content %}
+    <section class="content-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Параметры лота</div>
+                    <p class="panel-subtitle">Здесь можно изменить все характеристики лота, которые выводятся в вертикальном списке на главной странице.</p>
+                </div>
+            </div>
+
+            <form class="form-grid" method="post" action="{{ url_for('main.update_contract', contract_id=contract.id) }}">
+                <label class="field">
+                    <span>Код лота</span>
+                    <input type="text" name="code" value="{{ contract.code }}" required>
+                </label>
+                <label class="field">
+                    <span>Год</span>
+                    <input type="number" name="year" min="2020" max="2100" value="{{ contract.year }}" required>
+                </label>
+                <label class="field field-full">
+                    <span>Название лота</span>
+                    <input type="text" name="title" value="{{ contract.title }}" required>
+                </label>
+                <label class="field">
+                    <span>НМЦК-2026г.</span>
+                    <input type="text" name="nmck_2026" value="{{ contract.nmck_2026 or '' }}">
+                </label>
+                <label class="field">
+                    <span>Сумма договора</span>
+                    <input type="text" name="contract_amount" value="{{ contract.contract_amount or '' }}">
+                </label>
+                <label class="field">
+                    <span>Статус договора</span>
+                    <input type="text" name="agreement_status" value="{{ contract.agreement_status or '' }}">
+                </label>
+                <label class="field">
+                    <span>Номер договора</span>
+                    <input type="text" name="agreement_number" value="{{ contract.agreement_number or '' }}">
+                </label>
+                <label class="field">
+                    <span>Закрывающие документы</span>
+                    <input type="text" name="closing_documents" value="{{ contract.closing_documents or '' }}">
+                </label>
+                <label class="field">
+                    <span>Исполнитель</span>
+                    <input type="text" name="performer" value="{{ contract.performer or '' }}">
+                </label>
+                <label class="field field-full">
+                    <span>Примечание</span>
+                    <textarea name="notes" rows="3">{{ contract.notes or '' }}</textarea>
+                </label>
+                <label class="field field-full">
+                    <span>Комментарии</span>
+                    <textarea name="comments" rows="4">{{ contract.comments or '' }}</textarea>
+                </label>
+                <button class="button button-primary field-full" type="submit">Сохранить лот</button>
+            </form>
+        </div>
+
+        <aside class="side-stack">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Сводка по лоту</div>
+                    </div>
+                </div>
+
+                <div class="summary-stack">
+                    <div class="summary-row">
+                        <span>Записей всего</span>
+                        <strong>{{ contract.orders|length }}</strong>
+                    </div>
+                    <a class="summary-row summary-link" href="{{ url_for('main.contract_in_progress', contract_id=contract.id) }}">
+                        <span>В работе</span>
+                        <strong>{{ contract.in_progress_orders_count }}</strong>
+                    </a>
+                    <div class="summary-row">
+                        <span>Завершено контрактов</span>
+                        <strong>{{ contract.completed_orders_count }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Количество документов</span>
+                        <strong>{{ contract.documents_count }}</strong>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </section>
+{% endblock %}

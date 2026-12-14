@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Страница не найдена | DocFlow{% endblock %}
+{% block page_title %}Страница не найдена{% endblock %}
+{% block eyebrow %}Ошибка 404{% endblock %}
+
+{% block content %}
+    <section class="panel empty-state large-empty">
+        <h2>Такой страницы нет</h2>
+        <p>Проверьте адрес или вернитесь на главную панель управления.</p>
+        <a class="button button-primary" href="{{ url_for('main.dashboard') }}">Перейти в Dashboard</a>
+    </section>
+{% endblock %}

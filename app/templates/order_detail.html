@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ order.order_number }} | DocFlow{% endblock %}
+{% block page_title %}Запись {{ order.order_number }}{% endblock %}
+{% block eyebrow %}Карточка записи{% endblock %}
+
+{% block page_tools %}
+    <a class="button button-secondary" href="{{ url_for('main.contract_detail', contract_id=order.contract.id) }}">Вернуться в {{ order.contract.code }}</a>
+    <a class="button button-ghost" href="{{ url_for('main.order_documents', order_id=order.id) }}">Документы</a>
+{% endblock %}
+
+{% block content %}
+    <section class="content-grid order-layout">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Характеристики записи</div>
+                </div>
+            </div>
+
+            <form class="form-grid" method="post" action="{{ url_for('main.update_order', order_id=order.id) }}">
+                <label class="field">
+                    <span>Номер</span>
+                    <input type="text" name="order_number" value="{{ order.order_number }}" required>
+                </label>
+                <label class="field">
+                    <span>Статус</span>
+                    <select name="status" required>
+                        {% for key, label in order_status_choices.items() %}
+                            <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field field-full">
+                    <span>Название</span>
+                    <input type="text" name="title" value="{{ order.title }}" required>
+                </label>
+                <label class="field">
+                    <span>Вид работы</span>
+                    <input type="text" name="work_type" value="{{ order.work_type or '' }}" placeholder="Например: модернизация узла учета">
+                </label>
+                <label class="field">
+                    <span>Дата поступления</span>
+                    <input type="date" name="requested_date" value="{{ order.requested_date.isoformat() if order.requested_date else '' }}">
+                </label>
+                <label class="field">
+                    <span>Дата завершения</span>
+                    <input type="date" name="completed_date" value="{{ order.completed_date.isoformat() if order.completed_date else '' }}">
+                </label>
+                <label class="field field-full">
+                    <span>На согласовании у</span>
+                    <select name="approval_owner">
+                        <option value="">Не выбрано</option>
+                        {% for option in approval_owner_choices %}
+                            <option value="{{ option }}" {% if order.approval_owner == option %}selected{% endif %}>{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field field-full">
+                    <span>Описание</span>
+                    <textarea name="description" rows="5" placeholder="Описание работ или контракта">{{ order.description or '' }}</textarea>
+                </label>
+                <label class="field field-full">
+                    <span>Примечание</span>
+                    <textarea name="notes" rows="4" placeholder="Служебные комментарии">{{ order.notes or '' }}</textarea>
+                </label>
+                <button class="button button-primary field-full" type="submit">Сохранить карточку</button>
+            </form>
+        </div>
+
+        <aside class="side-stack">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Сводка</div>
+                        <p class="panel-subtitle">Количество документов открывает отдельную страницу со списком, фильтрами и действиями.</p>
+                    </div>
+                </div>
+
+                <div class="summary-stack">
+                    <div class="summary-row">
+                        <span>Лот</span>
+                        <strong>{{ order.contract.code }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Статус</span>
+                        <span class="badge badge-{{ order.status }}">{{ order_status_choices[order.status] }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Вид работы</span>
+                        <strong>{{ order.work_type or "—" }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>На согласовании у</span>
+                        <strong>{{ order.approval_owner or "—" }}</strong>
+                    </div>
+                    <a class="summary-row summary-link" href="{{ url_for('main.order_documents', order_id=order.id) }}">
+                        <span>Количество документов</span>
+                        <strong>{{ order.documents_count }}</strong>
+                    </a>
+                    <div class="summary-row">
+                        <span>Создан</span>
+                        <strong>{{ order.created_at|datetime_ru }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Обновлен</span>
+                        <strong>{{ order.updated_at|datetime_ru }}</strong>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </section>
+{% endblock %}

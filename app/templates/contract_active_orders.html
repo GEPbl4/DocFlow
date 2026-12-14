@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}В работе: {{ contract.code }} | DocFlow{% endblock %}
+{% block page_title %}В работе: {{ contract.code }}{% endblock %}
+{% block eyebrow %}Активные контракты по лоту{% endblock %}
+
+{% block page_tools %}
+    <a class="button button-secondary" href="{{ url_for('main.contract_detail', contract_id=contract.id) }}">Назад в лот</a>
+{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <div class="panel-header split">
+            <div>
+                <div class="panel-title">Список записей со статусом «В работе»</div>
+                <p class="panel-subtitle">Эта страница открывается по нажатию на показатель «В работе» внутри лота.</p>
+            </div>
+
+            <form class="toolbar" method="get">
+                <input type="search" name="q" value="{{ search_term }}" placeholder="Поиск по номеру, названию или виду работы">
+                <button class="button button-secondary" type="submit">Найти</button>
+                {% if search_term %}
+                    <a class="button button-ghost" href="{{ url_for('main.contract_in_progress', contract_id=contract.id) }}">Сброс</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Номер</th>
+                        <th>Вид работы</th>
+                        <th>Название</th>
+                        <th>На согласовании у</th>
+                        <th>Дата поступления</th>
+                        <th>Документы</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+                            <td>{{ order.work_type or "—" }}</td>
+                            <td>
+                                {{ order.title }}
+                                {% if order.description %}
+                                    <div class="table-subtext">{{ order.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ order.approval_owner or "—" }}</td>
+                            <td>{{ order.requested_date|date_ru }}</td>
+                            <td>{{ order.documents_count }}</td>
+                            <td class="table-actions">
+                                <a class="button button-ghost" href="{{ url_for('main.order_detail', order_id=order.id) }}">Карточка</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state compact">
+                                    <h3>В работе ничего нет</h3>
+                                    <p>Когда в этом лоте появятся записи со статусом «В работе», они будут показаны здесь.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Документы {{ order.order_number }} | DocFlow{% endblock %}
+{% block page_title %}Документы {{ order.order_number }}{% endblock %}
+{% block eyebrow %}Документы по записи{% endblock %}
+
+{% block page_tools %}
+    <a class="button button-secondary" href="{{ url_for('main.order_detail', order_id=order.id) }}">Назад к карточке</a>
+{% endblock %}
+
+{% block content %}
+    <section class="content-grid">
+        <div class="panel">
+            <div class="panel-header split">
+                <div>
+                    <div class="panel-title">Список документов</div>
+                    <p class="panel-subtitle">Документы вынесены на отдельную страницу. Здесь доступны поиск, фильтрация, скачивание и удаление.</p>
+                </div>
+
+                <form class="toolbar" method="get">
+                    <input type="search" name="q" value="{{ search_term }}" placeholder="Поиск по имени файла, комментарию или типу">
+                    <select name="document_type_id">
+                        <option value="">Все типы</option>
+                        {% for doc_type in document_types %}
+                            <option value="{{ doc_type.id }}" {% if document_type_filter == (doc_type.id ~ '') %}selected{% endif %}>{{ doc_type.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="button button-secondary" type="submit">Фильтр</button>
+                    {% if search_term or document_type_filter %}
+                        <a class="button button-ghost" href="{{ url_for('main.order_documents', order_id=order.id) }}">Сброс</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Тип</th>
+                            <th>Файл</th>
+                            <th>Комментарий</th>
+                            <th>Размер</th>
+                            <th>Загружен</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for document in documents %}
+                            <tr>
+                                <td>{{ document.document_type.name }}</td>
+                                <td><strong>{{ document.original_filename }}</strong></td>
+                                <td>{{ document.notes or "—" }}</td>
+                                <td>{{ format_file_size(document.size_bytes) }}</td>
+                                <td>{{ document.uploaded_at|datetime_ru }}</td>
+                                <td class="table-actions dual-actions">
+                                    <a class="button button-ghost" href="{{ url_for('main.download_document', document_id=document.id) }}">Скачать</a>
+                                    <form method="post" action="{{ url_for('main.delete_document', document_id=document.id) }}">
+                                        <button class="button button-danger" type="submit" data-confirm="Удалить документ '{{ document.original_filename }}'?">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state compact">
+                                        <h3>Документы пока не добавлены</h3>
+                                        <p>После первой загрузки они появятся в этом списке и будут доступны для фильтрации.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <aside class="side-stack">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Загрузить документ</div>
+                        <p class="panel-subtitle">Поддерживаются PDF, JPG, PNG, DOC, DOCX, XLS и XLSX. Размер файла до 25 МБ.</p>
+                    </div>
+                </div>
+
+                <form class="form-grid" method="post" action="{{ url_for('main.upload_document', order_id=order.id) }}" enctype="multipart/form-data">
+                    <label class="field field-full">
+                        <span>Тип документа</span>
+                        <select name="document_type_id" required>
+                            <option value="">Выберите тип</option>
+                            {% for doc_type in document_types %}
+                                <option value="{{ doc_type.id }}">{{ doc_type.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="field field-full">
+                        <span>Файл</span>
+                        <input type="file" name="document_file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx" required>
+                    </label>
+                    <label class="field field-full">
+                        <span>Комментарий</span>
+                        <input type="text" name="notes" placeholder="Например: подписанный акт за март">
+                    </label>
+                    <button class="button button-primary field-full" type="submit">Загрузить документ</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Сводка</div>
+                    </div>
+                </div>
+
+                <div class="summary-stack">
+                    <div class="summary-row">
+                        <span>Лот</span>
+                        <strong>{{ order.contract.code }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Запись</span>
+                        <strong>{{ order.order_number }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Количество документов</span>
+                        <strong>{{ order.documents_count }}</strong>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </section>
+{% endblock %}

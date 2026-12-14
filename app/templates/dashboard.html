@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Лоты | DocFlow{% endblock %}
+{% block page_title %}Лоты{% endblock %}
+{% block eyebrow %}Главная панель{% endblock %}
+
+{% block page_tools %}
+    <a class="button button-secondary" href="#new-lot">Добавить лот</a>
+{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">Список лотов</div>
+            </div>
+        </div>
+
+        <div class="lot-list">
+            {% for contract in contracts %}
+                <article class="lot-item">
+                    <div class="lot-item-header">
+                        <div>
+                            <div class="lot-code-row">
+                                <span class="contract-code">{{ contract.code }}</span>
+                                <span class="year-chip">{{ contract.year }}</span>
+                            </div>
+                            <h2 class="lot-title">{{ contract.title }}</h2>
+                        </div>
+
+                        <div class="lot-actions">
+                            <a class="button button-ghost" href="{{ url_for('main.contract_detail', contract_id=contract.id) }}">Открыть лот</a>
+                            <a class="button button-secondary" href="{{ url_for('main.edit_contract', contract_id=contract.id) }}">Изменить</a>
+                            <form method="post" action="{{ url_for('main.delete_contract', contract_id=contract.id) }}">
+                                <button class="button button-danger" type="submit" data-confirm="Удалить лот '{{ contract.code }}' вместе со всеми записями и документами?">Удалить</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="lot-metrics">
+                        <div class="metric-card">
+                            <span>Всего записей</span>
+                            <strong>{{ contract.orders|length }}</strong>
+                        </div>
+                        <a class="metric-card metric-card-link" href="{{ url_for('main.contract_in_progress', contract_id=contract.id) }}">
+                            <span>В работе</span>
+                            <strong>{{ contract.in_progress_orders_count }}</strong>
+                        </a>
+                        <div class="metric-card">
+                            <span>Количество завершенных контрактов</span>
+                            <strong>{{ contract.completed_orders_count }}</strong>
+                        </div>
+                        <div class="metric-card">
+                            <span>Количество документов</span>
+                            <strong>{{ contract.documents_count }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-grid">
+                        <div class="detail-row">
+                            <span>НМЦК-2026г.</span>
+                            <strong>{{ contract.nmck_2026 or "—" }}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Сумма договора</span>
+                            <strong>{{ contract.contract_amount or "—" }}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Статус и номер договора</span>
+                            <strong>{{ contract.agreement_status_number or "—" }}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Закрывающие документы</span>
+                            <strong>{{ contract.closing_documents or "—" }}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Исполнитель</span>
+                            <strong>{{ contract.performer or "—" }}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Примечание</span>
+                            <strong>{{ contract.notes or "—" }}</strong>
+                        </div>
+                        <div class="detail-row detail-row-full">
+                            <span>Комментарии</span>
+                            <strong>{{ contract.comments or "—" }}</strong>
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state compact">
+                    <h3>Лоты пока не добавлены</h3>
+                    <p>Создайте первый лот ниже, и он сразу появится в списке.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel" id="new-lot">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">Добавить лот</div>
+                <p class="panel-subtitle">Новые характеристики лота заполняются сразу при создании и позже доступны для редактирования.</p>
+            </div>
+        </div>
+
+        <form class="form-grid" method="post" action="{{ url_for('main.create_contract') }}">
+            <label class="field">
+                <span>Код лота</span>
+                <input type="text" name="code" placeholder="Лот 10/2026" required>
+            </label>
+            <label class="field">
+                <span>Год</span>
+                <input type="number" name="year" min="2020" max="2100" value="{{ today.year }}" required>
+            </label>
+            <label class="field field-full">
+                <span>Название лота</span>
+                <input type="text" name="title" placeholder="Годовой контракт по лоту 10" required>
+            </label>
+            <label class="field">
+                <span>НМЦК-2026г.</span>
+                <input type="text" name="nmck_2026" placeholder="Например: 15 000 000 ₽">
+            </label>
+            <label class="field">
+                <span>Сумма договора</span>
+                <input type="text" name="contract_amount" placeholder="Например: 14 800 000 ₽">
+            </label>
+            <label class="field">
+                <span>Статус договора</span>
+                <input type="text" name="agreement_status" placeholder="Например: Подписан">
+            </label>
+            <label class="field">
+                <span>Номер договора</span>
+                <input type="text" name="agreement_number" placeholder="Например: Д-14/2026">
+            </label>
+            <label class="field">
+                <span>Закрывающие документы</span>
+                <input type="text" name="closing_documents" placeholder="Например: акты за 1 квартал">
+            </label>
+            <label class="field">
+                <span>Исполнитель</span>
+                <input type="text" name="performer" placeholder="Например: ООО Альфа">
+            </label>
+            <label class="field field-full">
+                <span>Примечание</span>
+                <textarea name="notes" rows="3" placeholder="Короткая рабочая пометка"></textarea>
+            </label>
+            <label class="field field-full">
+                <span>Комментарии</span>
+                <textarea name="comments" rows="4" placeholder="Дополнительные комментарии по лоту"></textarea>
+            </label>
+            <button class="button button-primary field-full" type="submit">Создать лот</button>
+        </form>
+    </section>
+{% endblock %}
